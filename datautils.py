@@ -38,11 +38,21 @@ def load_UCR(dataset, data_root=None):
     root = os.path.join(data_root or DEFAULT_DATA_ROOT, "UCR")
     train_file = os.path.join(root, dataset, dataset + "_TRAIN.tsv")
     test_file = os.path.join(root, dataset, dataset + "_TEST.tsv")
-    for f in (train_file, test_file):
-        if not os.path.exists(f):
-            raise FileNotFoundError(
-                f"{f} not found. Put the UCR folder for '{dataset}' under {root}."
-            )
+
+    if not os.path.exists(train_file):
+        # The aeon mirror ships `.ts` rather than `.tsv`; fall back to it so
+        # freshly fetched datasets work without conversion.
+        ts_train = os.path.join(root, dataset, dataset + "_TRAIN.ts")
+        ts_test = os.path.join(root, dataset, dataset + "_TEST.ts")
+        if os.path.exists(ts_train) and os.path.exists(ts_test):
+            return _load_univariate_ts(dataset, ts_train, ts_test)
+        raise FileNotFoundError(
+            f"{train_file} not found. Put the UCR folder for '{dataset}' under "
+            f"{root}, or fetch it with: "
+            f"python scripts/fetch_datasets.py --only {dataset}"
+        )
+    if not os.path.exists(test_file):
+        raise FileNotFoundError(f"{test_file} not found.")
 
     train_df = pd.read_csv(train_file, sep="\t", header=None)
     test_df = pd.read_csv(test_file, sep="\t", header=None)
@@ -72,29 +82,102 @@ def load_UCR(dataset, data_root=None):
     return train[..., np.newaxis], train_labels, test[..., np.newaxis], test_labels
 
 
+def _load_univariate_ts(dataset, train_path, test_path):
+    """Load a univariate dataset stored in `.ts` form, applying the same
+    normalization policy as the `.tsv` path."""
+    train, train_y = parse_ts_file(train_path)
+    test, test_y = parse_ts_file(test_path)
+
+    labels = np.unique(train_y)
+    transform = {k: i for i, k in enumerate(labels)}
+    train_labels = np.vectorize(transform.get)(train_y)
+    test_labels = np.vectorize(transform.get)(test_y)
+
+    if dataset in NOT_NORMALIZED_UCR:
+        mean = np.nanmean(train)
+        std = np.nanstd(train)
+        train = (train - mean) / std
+        test = (test - mean) / std
+    return train, train_labels, test, test_labels
+
+
+def parse_ts_file(path):
+    """Parse a UEA/UCR `.ts` file into (X, y) without any external dependency.
+
+    The format is a header of `@`-directives followed by `@data` and one row per
+    instance. Within a row, dimensions are separated by `:` and timestamps by
+    `,`; when the header declares `@classLabel true`, the final colon-separated
+    field is the label. Missing values appear as `?`.
+
+    Returns:
+        X: (n_instances, n_timestamps, n_dimensions) float array, NaN for missing
+        y: (n_instances,) array of raw label strings, or None if unlabeled
+    """
+    has_labels = False
+    rows = []
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        in_data = False
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            if not in_data:
+                low = line.lower()
+                if low.startswith("@classlabel"):
+                    has_labels = low.split()[1] == "true"
+                elif low.startswith("@data"):
+                    in_data = True
+                continue
+            if line.startswith("#"):
+                continue
+            rows.append(line)
+
+    X, y = [], []
+    for row in rows:
+        parts = row.split(":")
+        if has_labels:
+            y.append(parts[-1].strip())
+            parts = parts[:-1]
+        dims = []
+        for p in parts:
+            vals = [np.nan if v.strip() in ("?", "") else float(v)
+                    for v in p.split(",")]
+            dims.append(vals)
+        width = max(len(d) for d in dims)
+        dims = [d + [np.nan] * (width - len(d)) for d in dims]
+        X.append(np.asarray(dims, dtype=np.float64).T)  # T x D
+
+    lengths = {a.shape[0] for a in X}
+    if len(lengths) > 1:
+        # Unequal-length series: NaN-pad to the longest, which the encoder
+        # already handles (NaNs are zeroed after the projection).
+        longest = max(lengths)
+        X = [pad_nan_to_target_2d(a, longest) for a in X]
+
+    return np.stack(X, axis=0), (np.asarray(y) if has_labels else None)
+
+
+def pad_nan_to_target_2d(a, target_len):
+    if a.shape[0] >= target_len:
+        return a
+    pad = np.full((target_len - a.shape[0], a.shape[1]), np.nan)
+    return np.concatenate([a, pad], axis=0)
+
+
 def load_UEA(dataset, data_root=None):
-    """Load a multivariate UEA dataset (requires `sktime`)."""
-    from sktime.datasets import load_from_tsfile_to_dataframe
-
+    """Load a multivariate UEA dataset from its `.ts` files."""
     root = os.path.join(data_root or DEFAULT_DATA_ROOT, "UEA")
-    train_x, train_y = load_from_tsfile_to_dataframe(
-        os.path.join(root, dataset, dataset + "_TRAIN.ts")
-    )
-    test_x, test_y = load_from_tsfile_to_dataframe(
-        os.path.join(root, dataset, dataset + "_TEST.ts")
-    )
+    train_file = os.path.join(root, dataset, dataset + "_TRAIN.ts")
+    test_file = os.path.join(root, dataset, dataset + "_TEST.ts")
+    for f in (train_file, test_file):
+        if not os.path.exists(f):
+            raise FileNotFoundError(
+                f"{f} not found. Fetch it with: "
+                f"python scripts/fetch_datasets.py --only {dataset}"
+            )
 
-    def to_array(df):
-        return np.stack(
-            [
-                np.stack([sample[c].to_numpy() for c in df.columns], axis=-1)
-                for _, sample in df.iterrows()
-            ],
-            axis=0,
-        )
-
-    train_X = to_array(train_x)
-    test_X = to_array(test_x)
+    train_X, train_y = parse_ts_file(train_file)
+    test_X, test_y = parse_ts_file(test_file)
 
     labels = np.unique(train_y)
     transform = {k: i for i, k in enumerate(labels)}

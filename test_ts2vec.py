@@ -125,8 +125,8 @@ class TestLosses(unittest.TestCase):
         import models.losses as losses_mod
 
         real = losses_mod.instance_contrastive_loss
-        losses_mod.instance_contrastive_loss = lambda a, b: (
-            calls.append(a.size(1)) or real(a, b)
+        losses_mod.instance_contrastive_loss = lambda a, b, *rest: (
+            calls.append(a.size(1)) or real(a, b, *rest)
         )
         try:
             z = torch.randn(2, 8, 4)
@@ -140,8 +140,8 @@ class TestLosses(unittest.TestCase):
 
         calls = []
         real = losses_mod.temporal_contrastive_loss
-        losses_mod.temporal_contrastive_loss = lambda a, b: (
-            calls.append(a.size(1)) or real(a, b)
+        losses_mod.temporal_contrastive_loss = lambda a, b, *rest: (
+            calls.append(a.size(1)) or real(a, b, *rest)
         )
         try:
             z = torch.randn(2, 8, 4)

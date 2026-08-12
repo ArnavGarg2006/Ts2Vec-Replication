@@ -38,6 +38,8 @@ class TS2Vec:
         temporal_unit=0,
         after_iter_callback=None,
         after_epoch_callback=None,
+        hard_negative_beta=0.0,
+        encoder=None,
     ):
         """
         Args:
@@ -52,6 +54,11 @@ class TS2Vec:
                 many timestamps before training (3000 in the paper).
             temporal_unit: the smallest pooling level at which the temporal
                 contrastive loss is applied.
+            hard_negative_beta: 0.0 is the paper's objective. Positive values
+                enable hard-negative reweighting (see models/losses.py).
+            encoder: optional pre-built encoder module, used to swap in the
+                extended architecture without duplicating this training loop.
+                When None, the paper's TSEncoder is built from the arguments.
         """
         super().__init__()
         self.device = device
@@ -59,12 +66,17 @@ class TS2Vec:
         self.batch_size = batch_size
         self.max_train_length = max_train_length
         self.temporal_unit = temporal_unit
+        self.hard_negative_beta = hard_negative_beta
 
-        self._net = TSEncoder(
-            input_dims=input_dims,
-            output_dims=output_dims,
-            hidden_dims=hidden_dims,
-            depth=depth,
+        self._net = (
+            encoder
+            if encoder is not None
+            else TSEncoder(
+                input_dims=input_dims,
+                output_dims=output_dims,
+                hidden_dims=hidden_dims,
+                depth=depth,
+            )
         ).to(self.device)
         # The reported model is the running average of the weights over every
         # optimization step, not the final iterate.
@@ -170,7 +182,10 @@ class TS2Vec:
                 out2 = out2[:, :crop_l]
 
                 loss = hierarchical_contrastive_loss(
-                    out1, out2, temporal_unit=self.temporal_unit
+                    out1,
+                    out2,
+                    temporal_unit=self.temporal_unit,
+                    hard_negative_beta=self.hard_negative_beta,
                 )
 
                 loss.backward()

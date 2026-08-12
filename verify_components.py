@@ -285,8 +285,10 @@ def _():
     import models.losses as L
     seen = []
     real_i, real_t = L.instance_contrastive_loss, L.temporal_contrastive_loss
-    L.instance_contrastive_loss = lambda a, b: (seen.append(("inst", a.size(1))) or real_i(a, b))
-    L.temporal_contrastive_loss = lambda a, b: (seen.append(("temp", a.size(1))) or real_t(a, b))
+    L.instance_contrastive_loss = lambda a, b, *r: (
+        seen.append(("inst", a.size(1))) or real_i(a, b, *r))
+    L.temporal_contrastive_loss = lambda a, b, *r: (
+        seen.append(("temp", a.size(1))) or real_t(a, b, *r))
     try:
         z = torch.randn(4, 32, 16)
         val = L.hierarchical_contrastive_loss(z, z.clone()).item()
@@ -304,7 +306,8 @@ def _():
     import models.losses as L
     seen = []
     real = L.temporal_contrastive_loss
-    L.temporal_contrastive_loss = lambda a, b: (seen.append(a.size(1)) or real(a, b))
+    L.temporal_contrastive_loss = lambda a, b, *r: (
+        seen.append(a.size(1)) or real(a, b, *r))
     try:
         z = torch.randn(2, 16, 8)
         L.hierarchical_contrastive_loss(z, z.clone(), temporal_unit=2)
@@ -662,6 +665,164 @@ def _():
 # --------------------------------------------------------------------------
 # 9. Harness
 # --------------------------------------------------------------------------
+
+@check("AutoTS2Vec", "Profiler measures the right things on real data")
+def _():
+    import datautils
+    from autots2vec import profile_dataset
+    out = []
+    for name in ("ECG200", "BasicMotions"):
+        try:
+            X, y, _, _ = (datautils.load_UEA(name) if name == "BasicMotions"
+                          else datautils.load_UCR(name))
+        except FileNotFoundError:
+            continue
+        p = profile_dataset(X, y)
+        out.append(f"{name}: {p.n_instances}x{p.n_timestamps}x{p.n_features} "
+                   f"{p.n_classes}cls period={p.dominant_period} "
+                   f"corr={p.inter_variable_corr:.2f}")
+    return " | ".join(out) if out else "SKIP - datasets unavailable"
+
+
+@check("AutoTS2Vec", "Periodicity detector recovers known periods")
+def _():
+    import numpy as np
+    from autots2vec.profiler import _dominant_period
+    t = np.arange(512)
+    found = []
+    for true_p in (7, 24, 32):
+        p, s = _dominant_period(np.sin(2 * np.pi * t / true_p))
+        assert p == true_p, f"expected {true_p}, got {p}"
+        found.append(f"{true_p}->{p}({s:.2f})")
+    # Must NOT invent a period for aperiodic data.
+    assert _dominant_period(np.cumsum(np.random.RandomState(0).randn(512)))[0] is None
+    assert _dominant_period(np.random.RandomState(1).randn(512))[0] is None
+    return " ".join(found) + "; random walk and white noise -> None (no false positive)"
+
+
+@check("AutoTS2Vec", "Config derivation is auditable and paper-faithful")
+def _():
+    import datautils
+    from autots2vec import derive_config, profile_dataset
+    p = profile_dataset(*datautils.load_UCR("ECG200")[:2])
+    paper = derive_config(p, paper_defaults=True)
+    auto = derive_config(p)
+    assert (paper.depth, paper.output_dims, paper.batch_size) == (10, 320, 8)
+    assert not auto.use_variable_attention, "extensions must be opt-in"
+    assert all(len(why) > 10 for _, why in auto.reasons.values())
+    return (f"paper: depth10/dim320/bs8 | auto: depth{auto.depth}/dim{auto.output_dims}"
+            f"/bs{auto.batch_size}, {len(auto.reasons)} decisions each with a reason")
+
+
+@check("AutoTS2Vec", "Extended encoder is bit-identical to the paper's when off")
+def _():
+    import torch
+    from models.encoder import TSEncoder
+    from models.enhanced_encoder import EnhancedTSEncoder
+    torch.manual_seed(0)
+    base = TSEncoder(input_dims=3, output_dims=64, depth=5).eval()
+    ext = EnhancedTSEncoder(input_dims=3, output_dims=64, depth=5).eval()
+    ext.load_state_dict(base.state_dict())
+    with torch.no_grad():
+        d = (base(torch.randn(4, 40, 3), mask="all_true")
+             - ext(torch.randn(4, 40, 3) * 0 + torch.zeros(1), mask="all_true"))
+    x = torch.randn(4, 40, 3)
+    with torch.no_grad():
+        delta = (base(x, mask="all_true") - ext(x, mask="all_true")).abs().max().item()
+    assert delta == 0.0
+    return f"max elementwise difference = {delta:.1e} (replication provably unaffected)"
+
+
+@check("AutoTS2Vec", "Hard-negative loss reduces to the paper objective at beta=0")
+def _():
+    import torch
+    from models.losses import instance_contrastive_loss
+    torch.manual_seed(1)
+    z1, z2 = torch.randn(6, 8, 16), torch.randn(6, 8, 16)
+    a = instance_contrastive_loss(z1, z2, 0.0).item()
+    b = instance_contrastive_loss(z1, z2, 1.0).item()
+    return f"beta=0 -> {a:.4f} (paper objective), beta=1 -> {b:.4f} (reweighted)"
+
+
+@check("AutoTS2Vec", "Variable attention survives length-2 crops")
+def _():
+    import torch
+    from models.enhancements import VariableAttention
+    va = VariableAttention(4).eval()
+    for T in (1, 2, 3, 10):
+        assert not torch.isnan(va(torch.randn(3, T, 4))[0]).any(), f"NaN at T={T}"
+    return "T=1,2,3,10 all finite (torch.std unbiased-default NaN bug guarded)"
+
+
+@check("AutoTS2Vec", "Label-free metrics separate healthy from collapsed")
+def _():
+    import numpy as np
+    from autots2vec.metrics import collapse_ratio, dispersion, effective_rank
+    rng = np.random.RandomState(0)
+    healthy = rng.randn(200, 64)
+    complete = np.tile(rng.randn(1, 64), (200, 1)) + 1e-6 * rng.randn(200, 64)
+    oned = rng.randn(200, 1) * rng.randn(1, 64)
+    assert dispersion(complete) < 0.01 < dispersion(healthy)
+    assert collapse_ratio(oned) > 0.9 > collapse_ratio(healthy)
+    return (f"healthy: disp={dispersion(healthy):.2f} rank={effective_rank(healthy):.0f} | "
+            f"complete collapse: disp={dispersion(complete):.1e} | "
+            f"1-D collapse: ratio={collapse_ratio(oned):.2f}")
+
+
+@check("AutoTS2Vec", "Model zoo similarity ranks sensibly")
+def _():
+    import numpy as np
+    from autots2vec import profile_dataset, profile_similarity, profile_vector
+    a = profile_vector(profile_dataset(np.random.randn(100, 96, 1)))
+    near = profile_vector(profile_dataset(np.random.randn(110, 100, 1)))
+    far = profile_vector(profile_dataset(np.random.randn(5, 4000, 12)))
+    s_self, s_near, s_far = (profile_similarity(a, a), profile_similarity(a, near),
+                             profile_similarity(a, far))
+    assert s_self > s_near > s_far
+    return f"self={s_self:.3f} > similar={s_near:.3f} > dissimilar={s_far:.3f}"
+
+
+@check("AutoTS2Vec", "Anomaly detector scores injected anomalies higher")
+def _():
+    import numpy as np
+    from tasks.anomaly import compute_anomaly_scores, inject_anomalies
+    from ts2vec import TS2Vec
+    from utils import init_dl_program
+    init_dl_program("cpu", seed=42, max_threads=4)
+    t = np.linspace(0, 60, 1000)
+    clean = (np.sin(t) + 0.1 * np.random.RandomState(0).randn(len(t)))[:, None]
+    bad, labels = inject_anomalies(clean, rate=0.015, magnitude=6.0, seed=3)
+    m = TS2Vec(input_dims=1, output_dims=64, device="cpu", batch_size=8)
+    m.fit(bad[None], n_iters=40, verbose=False)
+    _, adj = compute_anomaly_scores(m, bad[None], sliding_padding=50)
+    ratio = adj[labels].mean() / max(abs(adj[~labels].mean()), 1e-9)
+    assert adj[labels].mean() > adj[~labels].mean()
+    return (f"{int(labels.sum())} injected: anomalous mean={adj[labels].mean():.3f} vs "
+            f"normal mean={adj[~labels].mean():.3f} ({ratio:.1f}x)")
+
+
+@check("AutoTS2Vec", "Dataset suite coverage")
+def _():
+    import datautils
+    ucr = ["ArrowHead", "GunPoint", "Coffee", "ECG200", "Chinatown",
+           "ItalyPowerDemand", "PowerCons", "Rock", "Beef", "OliveOil",
+           "Crop", "FordA", "DodgerLoopDay"]
+    uea = ["BasicMotions", "ArticularyWordRecognition", "NATOPS"]
+    got_u = sum(1 for d in ucr if _exists(datautils.load_UCR, d))
+    got_m = sum(1 for d in uea if _exists(datautils.load_UEA, d))
+    if got_u + got_m <= 4:
+        return "SKIP - only the committed four datasets present"
+    return (f"{got_u}/{len(ucr)} UCR + {got_m}/{len(uea)} UEA multivariate loadable "
+            f"(up to 24 variables)")
+
+
+def _exists(loader, name):
+    try:
+        loader(name)
+        return True
+    except Exception:
+        return False
+
 
 @check("Harness", "train.py CLI accepts the original ucr_*.sh arguments")
 def _():

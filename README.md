@@ -6,8 +6,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%20→%203.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Tests](https://img.shields.io/badge/tests-24%2F24%20passing-2ea44f)](test_ts2vec.py)
-[![Checks](https://img.shields.io/badge/component%20checks-49%2F49%20passing-2ea44f)](verify_components.py)
+[![Tests](https://img.shields.io/badge/tests-69%2F69%20passing-2ea44f)](test_ts2vec.py)
+[![Checks](https://img.shields.io/badge/component%20checks-59%2F59%20passing-2ea44f)](verify_components.py)
 [![Replication](https://img.shields.io/badge/reported%20results-9%2F9%20reproduced-2ea44f)](results/summary.md)
 [![Paper](https://img.shields.io/badge/paper-arXiv%3A2106.10466-b31b1b)](https://arxiv.org/abs/2106.10466)
 
@@ -276,11 +276,21 @@ only, 7 calendar covariates appended.
 │   ├── classification.py     ← frozen encoder → max-pool → SVM
 │   ├── forecasting.py        ← frozen encoder → ridge → per-horizon metrics
 │   └── _eval_protocols.py    ← SVM / logistic / kNN / ridge fitting
+├── autots2vec/               ← the self-configuring layer
+│   ├── profiler.py           ← label-free dataset statistics
+│   ├── config.py             ← profile → configuration, with reasons
+│   ├── metrics.py            ← representation quality without labels
+│   ├── zoo.py                ← profile-indexed encoder library / transfer
+│   └── model.py              ← AutoTS2Vec orchestrator
+├── automl.py                 ← one command for any dataset
+├── scan_datasets.py          ← 18 datasets, branch-coverage matrix
+├── benchmark_auto.py         ← the ablation behind the honest table above
 ├── train.py                  ← Stage 1 + Stage 2 for one config
 ├── replicate.py              ← classification grid, auto-diffed
 ├── replicate_forecast.py     ← forecasting grid, identifies the deck's setting
-├── verify_components.py      ← 49 component health checks
-├── test_ts2vec.py            ← 24 unit tests
+├── verify_components.py      ← 59 component health checks
+├── test_ts2vec.py            ← 24 unit tests (replication)
+├── test_auto.py              ← 45 unit tests (auto layer, extensions, tasks)
 ├── datautils.py · utils.py   ← loaders, seeding, NaN-safe helpers
 ├── scripts/                  ← the original ucr_4/8/16.sh + Windows equivalents
 ├── datasets/UCR/             ← ArrowHead · GunPoint · Coffee · ECG200
@@ -317,6 +327,99 @@ never have found it.
 </details>
 
 ---
+
+## 🤖 AutoTS2Vec — the self-configuring layer
+
+Beyond replication: hand it *any* time series and it profiles the data,
+derives its own configuration, trains without labels, and routes to the right
+downstream task.
+
+```bash
+python automl.py --ucr ECG200
+python automl.py --csv mydata.csv --label-col 0
+python automl.py --npz mydata.npz
+```
+
+```
+── Dataset profile ──────────────────────────────────────────────────
+shape          100 x 96 x 1  (9,600 values)
+task           classification, 2 classes, balance 0.45, smallest class 31
+quality        missing 0.0%, pre-normalized
+note           class imbalance 0.45 - accuracy alone will be misleading
+
+── Derived configuration ────────────────────────────────────────────
+  depth      4    receptive field 125 >= series length 96 (paper uses 10 -> 8189)
+  batch_size 8    100 instances -> enough batches while retaining negatives
+  n_iters    200  paper rule on dataset size (9,600 values)
+```
+
+**Every decision carries its reason**, so the configuration is auditable rather
+than magic. Nothing consults labels or the test split.
+
+| Component | What it does |
+|:--|:--|
+| `autots2vec/profiler.py` | Label-free statistics: length, coupling, periodicity, trend, noise, missingness, imbalance |
+| `autots2vec/config.py` | Profile → configuration, with a written justification per decision |
+| `autots2vec/metrics.py` | Alignment, uniformity, dispersion, effective rank — judges representation quality **with no labels** |
+| `autots2vec/zoo.py` | Profile-indexed encoder library; transfers the most similar cached encoder to a new dataset |
+| `tasks/anomaly.py` | Paper Sec. 3.3, Eq. 4 — masked-vs-unmasked representation distance |
+
+### Dataset coverage
+
+17 datasets, 3 to 7,200 instances, 24 to 2,844 timesteps, 1 to 24 variables:
+
+```bash
+python scan_datasets.py --md results/dataset_scan.md
+```
+
+**17/18 configuration branches are exercised by real data.** The one gap is
+informative rather than a defect: depth 10 is never selected, because depth 9
+already gives a receptive field of 4093 — larger than any series in the UCR
+archive. *The paper's fixed depth of 10 is over-provisioned for every dataset
+it was evaluated on.*
+
+### 📉 Honest ablation
+
+7 real datasets × 3 seeds ([`results/ablation.json`](results/ablation.json)):
+
+| Variant | Mean accuracy | Params | Time |
+|:--|:--:|:--:|:--:|
+| `paper` | **0.9424** | 637,248 | 24.6s |
+| `auto` | 0.9379 | 436,784 | 13.6s |
+| `auto+all` | 0.9364 | 436,784 | 13.5s |
+
+**The architectural extensions do not beat the paper baseline, so they ship
+disabled.** Variable attention helped on exactly one of three real multivariate
+datasets:
+
+| Dataset | Variables | paper | auto | auto+all |
+|:--|:--:|:--:|:--:|:--:|
+| BasicMotions | 6 | 0.9833 | 0.9750 | **1.0000** |
+| NATOPS | 24 | 0.9148 | **0.9444** | 0.9037 |
+| ArticularyWordRecognition | 9 | 0.9833 | **0.9856** | 0.9778 |
+
+One win in three is not a result. Enable them explicitly with
+`--extensions` if you want to experiment; the default follows the evidence.
+
+What auto-configuration *does* buy is **parity at ~30% fewer parameters and
+~45% less compute** — the −0.005 accuracy difference is inside seed noise.
+
+<details>
+<summary><b>Two bugs this benchmark caught</b></summary>
+
+**Phantom seasonality.** The profiler reported "period 2" for all 15 datasets.
+Taking the argmax of the autocorrelation always returns the smallest lag,
+because any smooth series is self-similar at lag 2 — that is smoothness, not
+seasonality. Fixed with the first-zero-crossing method; now recovers 7, 24 and
+32 exactly and returns `None` for random walks and white noise.
+
+**NaN poisoning via `torch.std`.** `torch.std` defaults to *unbiased* (÷ n−1),
+which is NaN for a single element. Random cropping routinely produces length-2
+crops whose lag-1 slice has exactly one element, so variable attention silently
+filled the encoder with NaNs. Only surfaced on real multivariate data; unit
+tests with T=30 never hit it. Both now have regression guards.
+
+</details>
 
 ## 🏁 Conclusion
 

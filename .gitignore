@@ -18,3 +18,16 @@ datasets/forecasting/*.csv
 # The generated report tables and figures ARE committed - they are the
 # deliverable: results/results.csv, results/summary.md, results/forecasting.csv,
 # results/forecasting.md, results/loss_curves.png
+
+# Fetched benchmark datasets (re-fetch: python scripts/fetch_datasets.py)
+datasets/UEA/
+model_zoo/
+datasets/UCR/Chinatown/
+datasets/UCR/ItalyPowerDemand/
+datasets/UCR/PowerCons/
+datasets/UCR/Rock/
+datasets/UCR/Beef/
+datasets/UCR/OliveOil/
+datasets/UCR/Crop/
+datasets/UCR/FordA/
+datasets/UCR/DodgerLoopDay/

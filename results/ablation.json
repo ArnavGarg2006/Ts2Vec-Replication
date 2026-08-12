@@ -1,0 +1,72 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "uea": {
+    "BasicMotions|paper": {
+      "acc_mean": 0.9833333333333334,
+      "acc_std": 0.014433756729740658,
+      "auprc": 0.9944444444444445,
+      "params": 637568,
+      "sec": 17.311243136723835
+    },
+    "BasicMotions|auto": {
+      "acc_mean": 0.975,
+      "acc_std": 0.0,
+      "auprc": 0.9906658496732027,
+      "params": 489344,
+      "sec": 8.62745706240336
+    },
+    "BasicMotions|auto+all": {
+      "acc_mean": 1.0,
+      "acc_std": 0.0,
+      "auprc": 1.0,
+      "params": 519817,
+      "sec": 10.596333503723145
+    },
+    "NATOPS|paper": {
+      "acc_mean": 0.9148148148148149,
+      "acc_std": 0.00320750149549791,
+      "auprc": 0.9566059502589441,
+      "params": 638720,
+      "sec": 37.6431188583374
+    },
+    "NATOPS|auto": {
+      "acc_mean": 0.9444444444444445,
+      "acc_std": 0.014698618394803293,
+      "auprc": 0.9718693379690886,
+      "params": 465792,
+      "sec": 20.82518259684245
+    },
+    "NATOPS|auto+all": {
+      "acc_mean": 0.9037037037037038,
+      "acc_std": 0.008486251286955229,
+      "auprc": 0.944515144423118,
+      "params": 496265,
+      "sec": 25.95692014694214
+    },
+    "ArticularyWordRecognition|paper": {
+      "acc_mean": 0.9833333333333334,
+      "acc_std": 0.003333333333333355,
+      "auprc": 0.9920263132268805,
+      "params": 637760,
+      "sec": 62.27297123273214
+    },
+    "ArticularyWordRecognition|auto": {
+      "acc_mean": 0.9855555555555556,
+      "acc_std": 0.007698003589194996,
+      "auprc": 0.9915598581287125,
+      "params": 514240,
+      "sec": 46.253485361735024
+    },
+    "ArticularyWordRecognition|auto+all": {
+      "acc_mean": 0.9777777777777777,
+      "acc_std": 0.006938886664887101,
+      "auprc": 0.9882088106234219,
+      "params": 544713,
+      "sec": 53.82611099878947
+    }
+  }
+}
