@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="TS2Vec Replication - universal time series representation, 9 of 9 results reproduced">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="55%" stop-color="#131a26"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#2dd4bf" stop-opacity="0"/>
+      <stop offset="18%"  stop-color="#2dd4bf"/>
+      <stop offset="52%"  stop-color="#a78bfa"/>
+      <stop offset="86%"  stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7ee7db"/>
+      <stop offset="50%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <style>
+      .draw {
+        stroke-dasharray: 2600;
+        stroke-dashoffset: 2600;
+        animation: draw 5s cubic-bezier(.4,0,.2,1) infinite;
+      }
+      @keyframes draw {
+        0%   { stroke-dashoffset: 2600; }
+        45%  { stroke-dashoffset: 0; }
+        85%  { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      /* radius is animated with SMIL below, not CSS: Safari ignores CSS
+         animation of SVG geometry attributes such as r. */
+      .pulse { animation: pulse 2.6s ease-in-out infinite; }
+      @keyframes pulse { 0%,100%{opacity:.35} 50%{opacity:1} }
+      .fadeUp { opacity: 0; animation: fadeUp .9s ease-out forwards; }
+      @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+      .d1{animation-delay:.15s}.d2{animation-delay:.4s}.d3{animation-delay:.65s}
+      .d4{animation-delay:.9s}.d5{animation-delay:1.1s}.d6{animation-delay:1.3s}
+      .chip { animation: breathe 4s ease-in-out infinite; transform-origin: center; }
+      @keyframes breathe { 0%,100%{opacity:.9} 50%{opacity:1} }
+      .scan { animation: scan 5s linear infinite; }
+      @keyframes scan { 0%{transform:translateX(-60px);opacity:0} 8%{opacity:1} 92%{opacity:1} 100%{transform:translateX(1180px);opacity:0} }
+      text { font-family: "Segoe UI", Ubuntu, "Helvetica Neue", Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <g opacity="0.07" stroke="#8b949e" stroke-width="1">
+    <path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200"/>
+    <path d="M150 0V300M350 0V300M550 0V300M750 0V300M950 0V300"/>
+  </g>
+
+  <!-- the series being encoded -->
+  <path class="draw" filter="url(#glow)" fill="none" stroke="url(#wave)" stroke-width="3.5"
+        stroke-linecap="round" stroke-linejoin="round"
+        d="M0,205 C40,205 55,150 80,150 C105,150 112,232 140,232 C168,232 176,120 205,122
+           C232,124 240,196 268,196 C296,196 300,88 330,92 C358,96 366,214 396,214
+           C424,214 432,140 460,140 C490,140 496,238 526,236 C554,234 560,104 590,108
+           C618,112 626,200 656,200 C684,200 690,128 720,130 C750,132 754,226 784,224
+           C812,222 820,112 850,116 C878,120 886,208 916,206 C944,204 950,140 980,142
+           C1010,144 1016,220 1046,218 C1074,216 1082,150 1112,152 C1140,154 1160,190 1200,190"/>
+
+  <g fill="#2dd4bf">
+    <circle class="pulse" cx="205" cy="122" r="4">
+      <animate attributeName="r" values="3;5.5;3" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle class="pulse" style="animation-delay:.5s" cx="460" cy="140" r="4" fill="#a78bfa">
+      <animate attributeName="r" values="3;5.5;3" dur="2.6s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle class="pulse" style="animation-delay:1s" cx="720" cy="130" r="4" fill="#a78bfa">
+      <animate attributeName="r" values="3;5.5;3" dur="2.6s" begin="1s" repeatCount="indefinite"/>
+    </circle>
+    <circle class="pulse" style="animation-delay:1.5s" cx="980" cy="142" r="4" fill="#fbbf24">
+      <animate attributeName="r" values="3;5.5;3" dur="2.6s" begin="1.5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <rect class="scan" x="0" y="0" width="3" height="300" fill="#2dd4bf" opacity="0.25"/>
+
+  <g class="fadeUp d1">
+    <text x="600" y="118" text-anchor="middle" font-size="58" font-weight="700" fill="url(#title)">
+      TS2Vec Replication
+    </text>
+  </g>
+  <g class="fadeUp d2">
+    <text x="600" y="152" text-anchor="middle" font-size="17" fill="#8b949e">
+      Towards Universal Representation of Time Series — Yue et al., AAAI 2022
+    </text>
+  </g>
+
+  <g transform="translate(600 253)" text-anchor="middle">
+    <g class="fadeUp d3 chip" transform="translate(-345 0)">
+      <rect x="-92" y="-19" width="184" height="38" rx="19" fill="#12281f" stroke="#3fb950" stroke-width="1.2"/>
+      <text y="6" font-size="15" font-weight="600" fill="#5fd97a">9/9 reproduced</text>
+    </g>
+    <g class="fadeUp d4 chip" transform="translate(-125 0)">
+      <rect x="-108" y="-19" width="216" height="38" rx="19" fill="#141d2e" stroke="#58a6ff" stroke-width="1.2"/>
+      <text y="6" font-size="15" font-weight="600" fill="#79c0ff">69 tests · 59 checks</text>
+    </g>
+    <g class="fadeUp d5 chip" transform="translate(105 0)">
+      <rect x="-104" y="-19" width="208" height="38" rx="19" fill="#1d1a2e" stroke="#a78bfa" stroke-width="1.2"/>
+      <text y="6" font-size="15" font-weight="600" fill="#c4b5fd">18 datasets profiled</text>
+    </g>
+    <g class="fadeUp d6 chip" transform="translate(320 0)">
+      <rect x="-92" y="-19" width="184" height="38" rx="19" fill="#2a2113" stroke="#fbbf24" stroke-width="1.2"/>
+      <text y="6" font-size="15" font-weight="600" fill="#fcd34d">self-supervised</text>
+    </g>
+  </g>
+</svg>

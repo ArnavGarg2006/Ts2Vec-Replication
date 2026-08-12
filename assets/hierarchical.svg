@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Hierarchical contrasting: the loss is recomputed after each max-pool along time, from every timestamp up to whole-series identity">
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/><stop offset="100%" stop-color="#111823"/>
+    </linearGradient>
+    <style>
+      text { font-family:"Segoe UI",Ubuntu,"Helvetica Neue",Arial,sans-serif }
+      .lbl { font-size:12px; fill:#8b949e }
+      .ttl { font-size:15px; font-weight:600; fill:#e6edf3 }
+      .mono { font-family:"Cascadia Code",Consolas,monospace; font-size:11px }
+
+      /* each level lights up in turn, then the whole ladder holds */
+      .lv { opacity:.18; animation: lv 10s ease-in-out infinite; }
+      @keyframes lv { 0%{opacity:.18} 6%,16%{opacity:1} 26%,100%{opacity:.55} }
+      .L1{animation-delay:0s}.L2{animation-delay:1.7s}.L3{animation-delay:3.4s}
+      .L4{animation-delay:5.1s}.L5{animation-delay:6.8s}
+
+      /* pooling arrows pulse downward */
+      .pool { animation: pool 10s ease-in-out infinite; }
+      @keyframes pool { 0%,8%{opacity:0;transform:translateY(-6px)} 14%,22%{opacity:1;transform:translateY(0)} 30%,100%{opacity:.3;transform:translateY(0)} }
+      .p1{animation-delay:1.2s}.p2{animation-delay:2.9s}.p3{animation-delay:4.6s}.p4{animation-delay:6.3s}
+
+      .lossmark { animation: lm 10s ease-in-out infinite; }
+      @keyframes lm { 0%{opacity:0;transform:scale(.7)} 10%,18%{opacity:1;transform:scale(1)} 28%,100%{opacity:.65;transform:scale(1)} }
+      .m1{animation-delay:.3s}.m2{animation-delay:2s}.m3{animation-delay:3.7s}
+      .m4{animation-delay:5.4s}.m5{animation-delay:7.1s}
+
+      .total { animation: tot 10s ease-in-out infinite; }
+      @keyframes tot { 0%,80%{opacity:0} 90%,100%{opacity:1} }
+    </style>
+  </defs>
+
+  <rect width="1200" height="420" fill="url(#hbg)"/>
+  <text x="34" y="40" class="ttl" font-size="19">Hierarchical contrasting — Algorithm 1</text>
+  <text x="34" y="63" class="lbl">The loss is not computed once. Max-pool along time, recompute, repeat until one vector remains — so features must survive at every scale.</text>
+
+  <g transform="translate(60 96)">
+    <!-- level 1: every timestamp -->
+    <g class="lv L1">
+      <text x="-16" y="20" class="mono" fill="#8b949e" text-anchor="end">T = 16</text>
+      <g fill="#2dd4bf">
+        <rect x="0" y="6" width="26" height="22" rx="3"/><rect x="34" y="6" width="26" height="22" rx="3"/>
+        <rect x="68" y="6" width="26" height="22" rx="3"/><rect x="102" y="6" width="26" height="22" rx="3"/>
+        <rect x="136" y="6" width="26" height="22" rx="3"/><rect x="170" y="6" width="26" height="22" rx="3"/>
+        <rect x="204" y="6" width="26" height="22" rx="3"/><rect x="238" y="6" width="26" height="22" rx="3"/>
+        <rect x="272" y="6" width="26" height="22" rx="3"/><rect x="306" y="6" width="26" height="22" rx="3"/>
+        <rect x="340" y="6" width="26" height="22" rx="3"/><rect x="374" y="6" width="26" height="22" rx="3"/>
+        <rect x="408" y="6" width="26" height="22" rx="3"/><rect x="442" y="6" width="26" height="22" rx="3"/>
+        <rect x="476" y="6" width="26" height="22" rx="3"/><rect x="510" y="6" width="26" height="22" rx="3"/>
+      </g>
+      <g class="lossmark m1" transform="translate(600 17)">
+        <rect x="0" y="-13" width="240" height="26" rx="13" fill="#12281f" stroke="#3fb950" stroke-width="1"/>
+        <text x="120" y="5" class="mono" fill="#5fd97a" text-anchor="middle">L_dual — timestamp level</text>
+      </g>
+    </g>
+
+    <g class="pool p1"><path d="M258,36 v18" stroke="#58a6ff" stroke-width="2"/><path d="M254,50 l4,6 l4,-6" fill="#58a6ff"/><text x="288" y="52" class="mono" fill="#58a6ff">maxpool ×2</text></g>
+
+    <!-- level 2 -->
+    <g class="lv L2" transform="translate(0 62)">
+      <text x="-16" y="20" class="mono" fill="#8b949e" text-anchor="end">T = 8</text>
+      <g fill="#5eead4">
+        <rect x="0" y="6" width="60" height="22" rx="3"/><rect x="68" y="6" width="60" height="22" rx="3"/>
+        <rect x="136" y="6" width="60" height="22" rx="3"/><rect x="204" y="6" width="60" height="22" rx="3"/>
+        <rect x="272" y="6" width="60" height="22" rx="3"/><rect x="340" y="6" width="60" height="22" rx="3"/>
+        <rect x="408" y="6" width="60" height="22" rx="3"/><rect x="476" y="6" width="60" height="22" rx="3"/>
+      </g>
+      <g class="lossmark m2" transform="translate(600 17)">
+        <rect x="0" y="-13" width="240" height="26" rx="13" fill="#12281f" stroke="#3fb950" stroke-width="1"/>
+        <text x="120" y="5" class="mono" fill="#5fd97a" text-anchor="middle">L_dual — 2× scale</text>
+      </g>
+    </g>
+
+    <g class="pool p2" transform="translate(0 62)"><path d="M258,36 v18" stroke="#58a6ff" stroke-width="2"/><path d="M254,50 l4,6 l4,-6" fill="#58a6ff"/></g>
+
+    <!-- level 3 -->
+    <g class="lv L3" transform="translate(0 124)">
+      <text x="-16" y="20" class="mono" fill="#8b949e" text-anchor="end">T = 4</text>
+      <g fill="#a78bfa">
+        <rect x="0" y="6" width="128" height="22" rx="3"/><rect x="136" y="6" width="128" height="22" rx="3"/>
+        <rect x="272" y="6" width="128" height="22" rx="3"/><rect x="408" y="6" width="128" height="22" rx="3"/>
+      </g>
+      <g class="lossmark m3" transform="translate(600 17)">
+        <rect x="0" y="-13" width="240" height="26" rx="13" fill="#12281f" stroke="#3fb950" stroke-width="1"/>
+        <text x="120" y="5" class="mono" fill="#5fd97a" text-anchor="middle">L_dual — 4× scale</text>
+      </g>
+    </g>
+
+    <g class="pool p3" transform="translate(0 124)"><path d="M258,36 v18" stroke="#58a6ff" stroke-width="2"/><path d="M254,50 l4,6 l4,-6" fill="#58a6ff"/></g>
+
+    <!-- level 4 -->
+    <g class="lv L4" transform="translate(0 186)">
+      <text x="-16" y="20" class="mono" fill="#8b949e" text-anchor="end">T = 2</text>
+      <g fill="#c4b5fd">
+        <rect x="0" y="6" width="264" height="22" rx="3"/><rect x="272" y="6" width="264" height="22" rx="3"/>
+      </g>
+      <g class="lossmark m4" transform="translate(600 17)">
+        <rect x="0" y="-13" width="240" height="26" rx="13" fill="#12281f" stroke="#3fb950" stroke-width="1"/>
+        <text x="120" y="5" class="mono" fill="#5fd97a" text-anchor="middle">L_dual — 8× scale</text>
+      </g>
+    </g>
+
+    <g class="pool p4" transform="translate(0 186)"><path d="M258,36 v18" stroke="#58a6ff" stroke-width="2"/><path d="M254,50 l4,6 l4,-6" fill="#58a6ff"/></g>
+
+    <!-- level 5: whole instance -->
+    <g class="lv L5" transform="translate(0 248)">
+      <text x="-16" y="20" class="mono" fill="#8b949e" text-anchor="end">T = 1</text>
+      <rect x="0" y="6" width="536" height="22" rx="3" fill="#fbbf24"/>
+      <g class="lossmark m5" transform="translate(600 17)">
+        <rect x="0" y="-13" width="240" height="26" rx="13" fill="#2a2113" stroke="#fbbf24" stroke-width="1"/>
+        <text x="120" y="5" class="mono" fill="#fcd34d" text-anchor="middle">instance level — series identity</text>
+      </g>
+    </g>
+  </g>
+
+  <g class="total" transform="translate(660 392)">
+    <text x="0" y="0" class="mono" font-size="13" fill="#e6edf3">L_hier = (1/d) · Σ  L_dual at every scale</text>
+  </g>
+  <text x="34" y="392" class="lbl">This is what makes one encoder serve classification, forecasting and anomaly detection at once.</text>
+</svg>

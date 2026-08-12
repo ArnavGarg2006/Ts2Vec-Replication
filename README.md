@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌀 TS2Vec Replication
+<img src="assets/hero.svg" alt="TS2Vec Replication — 9/9 reported results reproduced" width="100%">
 
 **Towards Universal Representation of Time Series** — reproduced end to end, and verified automatically.
 
@@ -36,6 +36,8 @@ It exits non-zero if any number drifts — so it doubles as CI.
 ---
 
 ## 🎯 Results at a glance
+
+<img src="assets/results.svg" alt="Nine of nine reported accuracies reproduced, mean absolute deviation 0.0088" width="100%">
 
 ### Classification — 9/9 reproduced
 
@@ -105,40 +107,39 @@ Great for classification, useless for forecasting or anomaly detection, which
 need to reason about *specific timestamps*. TS2Vec produces a vector **per
 timestamp**, at every semantic scale, with no labels.
 
-```mermaid
-flowchart LR
-    A["Raw series<br/>T × F"] --> B["Input projection<br/>Linear F→64"]
-    B --> C["Timestamp masking<br/>Bernoulli(0.5), latent space"]
-    C --> D["Dilated CNN<br/>10 blocks, dilation 2⁰→2¹⁰"]
-    D --> E["Timestamp reprs<br/>T × 320"]
-    E --> F["Temporal contrast<br/>negatives = other timestamps"]
-    E --> G["Instance contrast<br/>negatives = other series"]
-    F --> H["Max-pool ×2<br/>repeat to length 1"]
-    G --> H
-    H --> I["Hierarchical loss<br/>averaged over all scales"]
-```
+<img src="assets/architecture.svg" alt="Encoder: raw series, input projection, timestamp masking, dilated CNN with doubling dilation, timestamp-level representations" width="100%">
 
-Three ideas carry the whole method:
+Three ideas carry the whole method.
 
-**1 · Contextual consistency.** Two augmented *views* of the same series are
-built by random cropping plus timestamp masking. The same timestamp seen in two
-different contexts must produce the same representation. Crucially, neither
-augmentation changes the *magnitude* of the signal — unlike scaling or
-permutation, which break time series semantics.
+### 1 · Contextual consistency
 
-**2 · Hierarchical contrasting.** The loss isn't computed once. Representations
-are max-pooled along time, the loss is recomputed, and this repeats until one
-timestamp remains — so the model learns features that survive at every scale,
-from individual timestamps up to whole-series identity.
+Two augmented *views* of the same series are built by random cropping plus
+timestamp masking. The same timestamp seen in two different contexts must
+produce the same representation. Crucially, neither augmentation changes the
+*magnitude* of the signal — unlike scaling or permutation, which break time
+series semantics.
 
-**3 · Two complementary negatives.** *Temporal* negatives are other timestamps
-in the same series (learns dynamics). *Instance* negatives are other series in
-the batch at the same timestamp (learns identity). Together they're
-discriminative **and** generalizable.
+<img src="assets/contrastive.svg" alt="Two overlapping crops produce two views; the same timestamp in both is a positive pair, other timestamps and other series are negatives" width="100%">
+
+### 2 · Hierarchical contrasting
+
+The loss isn't computed once. Representations are max-pooled along time, the
+loss is recomputed, and this repeats until one vector remains — so the model
+learns features that survive at every scale, from individual timestamps up to
+whole-series identity.
+
+<img src="assets/hierarchical.svg" alt="The contrastive loss recomputed at each max-pooling level, from 16 timestamps down to one" width="100%">
+
+### 3 · Two complementary negatives
+
+*Temporal* negatives are other timestamps in the same series (learns dynamics).
+*Instance* negatives are other series in the batch at the same timestamp
+(learns identity). Together they're discriminative **and** generalizable.
 
 Then the encoder is **frozen forever**. Classification max-pools to one 320-d
 vector and fits an SVM. Forecasting takes the last timestamp's vector and fits
-a ridge regression. Same weights, no fine-tuning.
+a ridge regression. Anomaly detection compares masked against unmasked. Same
+weights, no fine-tuning.
 
 ---
 
@@ -334,6 +335,8 @@ Beyond replication: hand it *any* time series and it profiles the data,
 derives its own configuration, trains without labels, and routes to the right
 downstream task.
 
+<img src="assets/autopipeline.svg" alt="AutoTS2Vec pipeline: profile, configure with reasons, train unsupervised, route to classification, forecasting, anomaly detection or raw representations" width="100%">
+
 ```bash
 python automl.py --ucr ECG200
 python automl.py --csv mydata.csv --label-col 0
@@ -379,6 +382,8 @@ archive. *The paper's fixed depth of 10 is over-provisioned for every dataset
 it was evaluated on.*
 
 ### 📉 Honest ablation
+
+<img src="assets/ablation.svg" alt="The extensions do not beat the paper baseline: paper 0.9424, auto 0.9379, auto+all 0.9364. Variable attention won on one of three real multivariate datasets." width="100%">
 
 7 real datasets × 3 seeds ([`results/ablation.json`](results/ablation.json)):
 

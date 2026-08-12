@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="TS2Vec encoder architecture: input projection, timestamp masking, dilated convolutions with doubling dilation, producing timestamp-level representations">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/><stop offset="100%" stop-color="#111823"/>
+    </linearGradient>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#58a6ff"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Ubuntu, "Helvetica Neue", Arial, sans-serif; }
+      .lbl { font-size: 13px; fill: #8b949e; }
+      .ttl { font-size: 15px; font-weight: 600; fill: #e6edf3; }
+      .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+
+      /* data flowing left to right through the stages */
+      .flow { animation: flow 9s linear infinite; }
+      @keyframes flow { 0%{opacity:0} 4%{opacity:1} 96%{opacity:1} 100%{opacity:0} }
+
+      .stage { opacity:.25; animation: light 9s linear infinite; }
+      @keyframes light { 0%,100%{opacity:.25} 8%,22%{opacity:1} 38%{opacity:.25} }
+      .s2 { animation-delay: 1.6s } .s3 { animation-delay: 3.2s } .s4 { animation-delay: 4.8s } .s5 { animation-delay: 6.4s }
+
+      /* masked timestamps blink out */
+      .mask { animation: mask 9s linear infinite; }
+      @keyframes mask { 0%,28%{opacity:1;fill:#2dd4bf} 34%,60%{opacity:.15;fill:#f85149} 66%,100%{opacity:1;fill:#2dd4bf} }
+      .m2{animation-delay:.25s}.m3{animation-delay:.5s}.m4{animation-delay:.1s}.m5{animation-delay:.65s}
+
+      /* receptive field sweeping wider as dilation doubles */
+      .rf { animation: rf 9s ease-in-out infinite; transform-origin: 745px 300px; }
+      @keyframes rf { 0%,40%{transform:scaleX(.12);opacity:0} 50%{opacity:.5} 92%{transform:scaleX(1);opacity:.5} 100%{transform:scaleX(1);opacity:0} }
+
+      .dil { animation: dil 9s linear infinite; }
+      @keyframes dil { 0%,44%{opacity:.2} 52%{opacity:1} 88%{opacity:1} 100%{opacity:.2} }
+      .k1{animation-delay:0s}.k2{animation-delay:.35s}.k3{animation-delay:.7s}
+      .k4{animation-delay:1.05s}.k5{animation-delay:1.4s}
+
+      .out { animation: out 9s linear infinite; }
+      @keyframes out { 0%,72%{opacity:0;transform:translateY(6px)} 80%,96%{opacity:1;transform:translateY(0)} 100%{opacity:0} }
+      .o2{animation-delay:.08s}.o3{animation-delay:.16s}.o4{animation-delay:.24s}
+      .o5{animation-delay:.32s}.o6{animation-delay:.4s}.o7{animation-delay:.48s}
+    </style>
+  </defs>
+
+  <rect width="1200" height="460" fill="url(#abg)"/>
+  <text x="34" y="42" class="ttl" font-size="19">Encoder — Section 2.2</text>
+  <text x="34" y="66" class="lbl">one representation vector per timestamp, learned without a single label</text>
+
+  <!-- ── stage 1: raw input ─────────────────────────────────────── -->
+  <g class="stage">
+    <rect x="34" y="110" width="180" height="230" rx="12" fill="#0f1620" stroke="#30363d"/>
+    <text x="124" y="136" class="ttl" text-anchor="middle" font-size="13">RAW SERIES</text>
+    <text x="124" y="154" class="lbl" text-anchor="middle" font-size="11">T × F</text>
+    <path d="M56,250 C76,250 82,205 100,206 C118,207 124,282 142,280 C160,278 166,214 184,216 C196,217 190,246 196,250"
+          fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#2dd4bf">
+      <circle cx="56" cy="250" r="3"/><circle cx="100" cy="206" r="3"/>
+      <circle cx="142" cy="280" r="3"/><circle cx="184" cy="216" r="3"/>
+    </g>
+    <text x="124" y="322" class="lbl mono" text-anchor="middle">continuous, unbounded</text>
+  </g>
+
+  <path d="M222,225 H262" stroke="#58a6ff" stroke-width="2" marker-end="url(#arw)" class="flow"/>
+
+  <!-- ── stage 2: input projection ──────────────────────────────── -->
+  <g class="stage s2">
+    <rect x="272" y="110" width="170" height="230" rx="12" fill="#0f1620" stroke="#30363d"/>
+    <text x="357" y="136" class="ttl" text-anchor="middle" font-size="13">PROJECTION</text>
+    <text x="357" y="154" class="lbl" text-anchor="middle" font-size="11">Linear F → 64</text>
+    <g stroke="#58a6ff" stroke-width="1" opacity=".55">
+      <path d="M300,200 L414,182"/><path d="M300,200 L414,212"/><path d="M300,200 L414,242"/>
+      <path d="M300,240 L414,182"/><path d="M300,240 L414,212"/><path d="M300,240 L414,272"/>
+      <path d="M300,280 L414,212"/><path d="M300,280 L414,242"/><path d="M300,280 L414,272"/>
+    </g>
+    <g fill="#2dd4bf"><circle cx="300" cy="200" r="5"/><circle cx="300" cy="240" r="5"/><circle cx="300" cy="280" r="5"/></g>
+    <g fill="#79c0ff"><circle cx="414" cy="182" r="4"/><circle cx="414" cy="212" r="4"/><circle cx="414" cy="242" r="4"/><circle cx="414" cy="272" r="4"/></g>
+    <text x="357" y="322" class="lbl mono" text-anchor="middle">latent vectors z</text>
+  </g>
+
+  <path d="M450,225 H490" stroke="#58a6ff" stroke-width="2" marker-end="url(#arw)" class="flow" style="animation-delay:.5s"/>
+
+  <!-- ── stage 3: timestamp masking ─────────────────────────────── -->
+  <g class="stage s3">
+    <rect x="500" y="110" width="170" height="230" rx="12" fill="#0f1620" stroke="#30363d"/>
+    <text x="585" y="136" class="ttl" text-anchor="middle" font-size="13">MASKING</text>
+    <text x="585" y="154" class="lbl" text-anchor="middle" font-size="11">Bernoulli(p = 0.5)</text>
+    <g>
+      <rect class="mask"    x="522" y="190" width="20" height="90" rx="4"/>
+      <rect class="mask m2" x="550" y="190" width="20" height="90" rx="4"/>
+      <rect class="mask m3" x="578" y="190" width="20" height="90" rx="4"/>
+      <rect class="mask m4" x="606" y="190" width="20" height="90" rx="4"/>
+      <rect class="mask m5" x="634" y="190" width="20" height="90" rx="4"/>
+    </g>
+    <text x="585" y="308" class="lbl" text-anchor="middle" font-size="11">masks the LATENT, never raw values</text>
+    <text x="585" y="326" class="lbl" text-anchor="middle" font-size="11">resampled every forward pass</text>
+  </g>
+
+  <path d="M678,225 H718" stroke="#58a6ff" stroke-width="2" marker-end="url(#arw)" class="flow" style="animation-delay:1s"/>
+
+  <!-- ── stage 4: dilated convolutions ──────────────────────────── -->
+  <g class="stage s4">
+    <rect x="728" y="110" width="270" height="230" rx="12" fill="#0f1620" stroke="#30363d"/>
+    <text x="863" y="136" class="ttl" text-anchor="middle" font-size="13">DILATED CNN — 10 blocks</text>
+    <text x="863" y="154" class="lbl" text-anchor="middle" font-size="11">dilation 2ⁱ · kernel 3 · 64 ch</text>
+
+    <g stroke-width="1.6" fill="none">
+      <g class="dil k1" stroke="#2dd4bf"><path d="M760,196 h12 M776,196 h12 M792,196 h12"/><text x="962" y="200" class="lbl mono" fill="#2dd4bf">d=1</text></g>
+      <g class="dil k2" stroke="#5eead4"><path d="M760,220 h12 M788,220 h12 M816,220 h12"/><text x="962" y="224" class="lbl mono" fill="#5eead4">d=2</text></g>
+      <g class="dil k3" stroke="#a78bfa"><path d="M760,244 h12 M812,244 h12 M864,244 h12"/><text x="962" y="248" class="lbl mono" fill="#a78bfa">d=4</text></g>
+      <g class="dil k4" stroke="#c4b5fd"><path d="M760,268 h12 M848,268 h12 M936,268 h12"/><text x="962" y="272" class="lbl mono" fill="#c4b5fd">…</text></g>
+      <g class="dil k5" stroke="#fbbf24"><path d="M760,292 h12 M860,292 h14 M960,292 h12"/><text x="962" y="312" class="lbl mono" fill="#fbbf24">d=1024</text></g>
+    </g>
+    <rect class="rf" x="748" y="176" width="234" height="128" rx="8" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="863" y="330" class="lbl" text-anchor="middle" font-size="11">receptive field 8189 ≫ any UCR series</text>
+  </g>
+
+  <path d="M1006,225 H1040" stroke="#58a6ff" stroke-width="2" marker-end="url(#arw)" class="flow" style="animation-delay:1.5s"/>
+
+  <!-- ── stage 5: representations ───────────────────────────────── -->
+  <g class="stage s5">
+    <rect x="1050" y="110" width="116" height="230" rx="12" fill="#0f1620" stroke="#30363d"/>
+    <text x="1108" y="136" class="ttl" text-anchor="middle" font-size="13">REPR</text>
+    <text x="1108" y="154" class="lbl" text-anchor="middle" font-size="11">T × 320</text>
+    <g fill="#fbbf24">
+      <rect class="out"    x="1072" y="178" width="72" height="12" rx="3"/>
+      <rect class="out o2" x="1072" y="196" width="72" height="12" rx="3"/>
+      <rect class="out o3" x="1072" y="214" width="72" height="12" rx="3"/>
+      <rect class="out o4" x="1072" y="232" width="72" height="12" rx="3"/>
+      <rect class="out o5" x="1072" y="250" width="72" height="12" rx="3"/>
+      <rect class="out o6" x="1072" y="268" width="72" height="12" rx="3"/>
+      <rect class="out o7" x="1072" y="286" width="72" height="12" rx="3"/>
+    </g>
+    <text x="1108" y="322" class="lbl" text-anchor="middle" font-size="11">per timestamp</text>
+  </g>
+
+  <text x="600" y="404" class="lbl" text-anchor="middle" font-size="13">
+    Fine-grained by construction — max-pool over time for classification, take the last vector for forecasting,
+  </text>
+  <text x="600" y="424" class="lbl" text-anchor="middle" font-size="13">
+    compare masked against unmasked for anomaly detection. One encoder, three tasks, frozen throughout.
+  </text>
+</svg>

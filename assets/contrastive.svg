@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-label="Contextual consistency: two overlapping random crops of the same series produce two views; the same timestamp in both is a positive pair, all other timestamps and other series are negatives">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/><stop offset="100%" stop-color="#111823"/>
+    </linearGradient>
+    <style>
+      text { font-family: "Segoe UI", Ubuntu, "Helvetica Neue", Arial, sans-serif; }
+      .lbl { font-size:12px; fill:#8b949e }
+      .ttl { font-size:15px; font-weight:600; fill:#e6edf3 }
+      .mono { font-family:"Cascadia Code",Consolas,monospace; font-size:11px }
+
+      /* the two crop windows slide into place, then hold on the overlap */
+      .cropA { animation: cropA 8s ease-in-out infinite; }
+      @keyframes cropA { 0%{opacity:0;transform:translateX(-30px)} 10%,100%{opacity:1;transform:translateX(0)} }
+      .cropB { animation: cropB 8s ease-in-out infinite; }
+      @keyframes cropB { 0%,8%{opacity:0;transform:translateX(30px)} 20%,100%{opacity:1;transform:translateX(0)} }
+
+      .overlap { animation: ov 8s ease-in-out infinite; }
+      @keyframes ov { 0%,22%{opacity:0} 32%,100%{opacity:1} }
+
+      /* positive pair attracts */
+      .posline { stroke-dasharray:4 4; animation: pos 8s ease-in-out infinite; }
+      @keyframes pos { 0%,38%{opacity:0;stroke-dashoffset:60} 50%,100%{opacity:1;stroke-dashoffset:0} }
+      .posdot { animation: posdot 8s ease-in-out infinite; }
+      @keyframes posdot { 0%,38%{opacity:.3} 50%,88%{opacity:1} 100%{opacity:.3} }
+
+      /* negatives repel: fade in later, drift outward */
+      .neg { animation: neg 8s ease-in-out infinite; }
+      @keyframes neg { 0%,54%{opacity:0} 66%,100%{opacity:.85} }
+      .n2{animation-delay:.12s}.n3{animation-delay:.24s}.n4{animation-delay:.36s}.n5{animation-delay:.48s}
+
+      .caption { animation: cap 8s ease-in-out infinite; }
+      @keyframes cap { 0%,70%{opacity:0} 80%,100%{opacity:1} }
+    </style>
+  </defs>
+
+  <rect width="1200" height="470" fill="url(#cbg)"/>
+  <text x="34" y="40" class="ttl" font-size="19">Contextual consistency — Section 2.3</text>
+  <text x="34" y="63" class="lbl">Two augmented contexts of the same series. Masking and cropping never change the signal's magnitude — which is why they suit time series.</text>
+
+  <!-- the source series with two overlapping crops -->
+  <g transform="translate(34 92)">
+    <text x="0" y="0" class="lbl mono" fill="#8b949e">input series x_i   0 &lt; a₁ ≤ a₂ ≤ b₁ ≤ b₂ ≤ T</text>
+    <rect x="0" y="14" width="700" height="66" rx="6" fill="#0f1620" stroke="#30363d"/>
+    <path d="M10,58 C40,58 52,28 78,30 C104,32 112,70 140,68 C168,66 176,26 204,28
+             C232,30 240,66 268,64 C296,62 306,30 334,32 C362,34 370,68 398,66
+             C426,64 436,30 464,32 C492,34 500,66 528,64 C556,62 566,32 594,34
+             C622,36 632,64 660,62 C676,61 684,52 690,50"
+          transform="translate(0 14)" fill="none" stroke="#484f58" stroke-width="2"/>
+
+    <g class="cropA">
+      <rect x="40" y="14" width="360" height="66" rx="6" fill="#2dd4bf" fill-opacity="0.10" stroke="#2dd4bf" stroke-width="1.5"/>
+      <text x="46" y="8" class="mono" fill="#2dd4bf">[a₁, b₁]</text>
+    </g>
+    <g class="cropB">
+      <rect x="240" y="14" width="380" height="66" rx="6" fill="#a78bfa" fill-opacity="0.10" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="566" y="8" class="mono" fill="#a78bfa" text-anchor="end">[a₂, b₂]</text>
+    </g>
+    <g class="overlap">
+      <rect x="240" y="14" width="160" height="66" rx="4" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="320" y="98" class="mono" fill="#fbbf24" text-anchor="middle">overlap [a₂, b₁] — representations here must agree</text>
+    </g>
+  </g>
+
+  <!-- embedding space -->
+  <g transform="translate(790 92)">
+    <text x="0" y="0" class="lbl mono">representation space</text>
+    <rect x="0" y="14" width="376" height="240" rx="10" fill="#0f1620" stroke="#30363d"/>
+
+    <!-- positive pair -->
+    <g>
+      <line class="posline" x1="150" y1="110" x2="215" y2="130" stroke="#fbbf24" stroke-width="2"/>
+      <circle class="posdot" cx="150" cy="110" r="9" fill="#2dd4bf"/>
+      <circle class="posdot" cx="215" cy="130" r="9" fill="#a78bfa"/>
+      <text class="posdot mono" x="182" y="98" fill="#fbbf24" text-anchor="middle" font-size="11">positive</text>
+    </g>
+
+    <!-- negatives scattered -->
+    <g fill="#f85149">
+      <circle class="neg"    cx="52"  cy="66"  r="7"/>
+      <circle class="neg n2" cx="318" cy="70"  r="7"/>
+      <circle class="neg n3" cx="64"  cy="208" r="7"/>
+      <circle class="neg n4" cx="300" cy="212" r="7"/>
+      <circle class="neg n5" cx="188" cy="238" r="7"/>
+    </g>
+    <g class="neg n5" font-size="11" fill="#f85149">
+      <text x="188" y="30" text-anchor="middle" class="mono">negatives — pushed apart</text>
+    </g>
+  </g>
+
+  <!-- the two loss definitions -->
+  <g class="caption" transform="translate(34 300)">
+    <rect x="0" y="0" width="340" height="118" rx="10" fill="#0f1620" stroke="#2dd4bf" stroke-opacity=".45"/>
+    <text x="18" y="28" class="ttl" font-size="13" fill="#2dd4bf">TEMPORAL  (Eq. 1)</text>
+    <text x="18" y="54" class="lbl">positive — same timestamp, two contexts</text>
+    <text x="18" y="76" class="lbl">negative — other timestamps, same series</text>
+    <text x="18" y="102" class="lbl mono" fill="#7ee7db">learns dynamics over time</text>
+  </g>
+
+  <g class="caption" style="animation-delay:.25s" transform="translate(400 300)">
+    <rect x="0" y="0" width="340" height="118" rx="10" fill="#0f1620" stroke="#a78bfa" stroke-opacity=".45"/>
+    <text x="18" y="28" class="ttl" font-size="13" fill="#a78bfa">INSTANCE-WISE  (Eq. 2)</text>
+    <text x="18" y="54" class="lbl">positive — same timestamp, two contexts</text>
+    <text x="18" y="76" class="lbl">negative — other series in the batch</text>
+    <text x="18" y="102" class="lbl mono" fill="#c4b5fd">learns series identity</text>
+  </g>
+
+  <g class="caption" style="animation-delay:.5s" transform="translate(790 300)">
+    <rect x="0" y="0" width="376" height="118" rx="10" fill="#0f1620" stroke="#fbbf24" stroke-opacity=".45"/>
+    <text x="18" y="28" class="ttl" font-size="13" fill="#fbbf24">WHY NOT JUST CROP OR SCALE?</text>
+    <text x="18" y="54" class="lbl">Sub-series consistency breaks on level shifts.</text>
+    <text x="18" y="76" class="lbl">Temporal consistency breaks on anomalies.</text>
+    <text x="18" y="102" class="lbl mono" fill="#fcd34d">context, not transformation, is the invariant</text>
+  </g>
+</svg>

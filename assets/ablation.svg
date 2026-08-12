@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="Honest ablation: the architectural extensions do not beat the paper baseline, so they ship disabled. Auto-configuration buys parity at 30 percent fewer parameters and 45 percent less compute.">
+  <defs>
+    <linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/><stop offset="100%" stop-color="#111823"/>
+    </linearGradient>
+    <clipPath id="wipe">
+      <rect x="0" y="0" width="0" height="440">
+        <animate attributeName="width" values="0;0;1200;1200" keyTimes="0;0.05;0.45;1" dur="10s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+    <style>
+      text { font-family:"Segoe UI",Ubuntu,"Helvetica Neue",Arial,sans-serif }
+      .lbl { font-size:12px; fill:#8b949e }
+      .ttl { font-size:15px; font-weight:600; fill:#e6edf3 }
+      .mono { font-family:"Cascadia Code",Consolas,monospace; font-size:11px }
+      .late { animation: late 10s ease-out infinite; }
+      @keyframes late { 0%,50%{opacity:0} 60%,100%{opacity:1} }
+      .later { animation: later 10s ease-out infinite; }
+      @keyframes later { 0%,68%{opacity:0} 78%,100%{opacity:1} }
+      .verdict { animation: verd 10s ease-out infinite; }
+      @keyframes verd { 0%,82%{opacity:0;transform:translateY(6px)} 92%,100%{opacity:1;transform:translateY(0)} }
+      .blink { animation: blink 3s ease-in-out infinite; }
+      @keyframes blink { 0%,100%{opacity:.55} 50%{opacity:1} }
+    </style>
+  </defs>
+
+  <rect width="1200" height="440" fill="url(#bbg)"/>
+  <text x="34" y="40" class="ttl" font-size="19">The extensions did not work — and that is the result</text>
+  <text x="34" y="63" class="lbl">7 real datasets × 3 seeds. Variable attention, time embeddings, adaptive masking and hard negatives were all built, measured, and then switched off.</text>
+
+  <!-- mean accuracy comparison -->
+  <g transform="translate(34 96)">
+    <text x="0" y="0" class="mono" fill="#8b949e">MEAN ACCURACY — 7 datasets</text>
+    <g clip-path="url(#wipe)">
+      <rect x="0"   y="18" width="520" height="34" rx="5" fill="#3fb950" fill-opacity=".85"/>
+      <rect x="0"   y="62" width="514" height="34" rx="5" fill="#58a6ff" fill-opacity=".75"/>
+      <rect x="0"   y="106" width="512" height="34" rx="5" fill="#a78bfa" fill-opacity=".75"/>
+    </g>
+    <g class="mono" font-size="12" fill="#0d1117" font-weight="700">
+      <text x="12" y="40">paper</text><text x="12" y="84">auto</text><text x="12" y="128">auto+all</text>
+    </g>
+    <g class="late mono" font-size="13" fill="#e6edf3">
+      <text x="534" y="40" font-weight="700">0.9424</text>
+      <text x="534" y="84">0.9379</text>
+      <text x="534" y="128">0.9364</text>
+    </g>
+    <g class="later mono" font-size="11" fill="#8b949e">
+      <text x="612" y="84">−0.005</text>
+      <text x="612" y="128">−0.006</text>
+    </g>
+  </g>
+
+  <!-- cost comparison -->
+  <g transform="translate(734 96)">
+    <text x="0" y="0" class="mono" fill="#8b949e">COST</text>
+    <g class="late">
+      <rect x="0" y="18" width="200" height="34" rx="5" fill="#21262d"/>
+      <text x="100" y="40" class="mono" font-size="12" fill="#8b949e" text-anchor="middle">637,248 params · 24.6s</text>
+      <rect x="0" y="62" width="200" height="34" rx="5" fill="#12281f" stroke="#3fb950"/>
+      <text x="100" y="84" class="mono" font-size="12" fill="#5fd97a" text-anchor="middle">436,784 params · 13.6s</text>
+      <rect x="0" y="106" width="200" height="34" rx="5" fill="#12281f" stroke="#3fb950"/>
+      <text x="100" y="128" class="mono" font-size="12" fill="#5fd97a" text-anchor="middle">436,784 params · 13.5s</text>
+    </g>
+    <g class="later mono" font-size="11" fill="#5fd97a">
+      <text x="212" y="84">−31% params</text>
+      <text x="212" y="128">−45% time</text>
+    </g>
+  </g>
+
+  <!-- multivariate detail -->
+  <g transform="translate(34 268)">
+    <text x="0" y="0" class="mono" fill="#8b949e">VARIABLE ATTENTION ON REAL MULTIVARIATE DATA — won once in three</text>
+    <g class="late">
+      <rect x="0" y="14" width="366" height="86" rx="8" fill="#0f1620" stroke="#3fb950" stroke-opacity=".5"/>
+      <text x="16" y="38" class="ttl" font-size="13" fill="#5fd97a">BasicMotions · 6 vars</text>
+      <text x="16" y="60" class="mono" fill="#8b949e">paper 0.9833   auto 0.9750</text>
+      <text x="16" y="82" class="mono" fill="#5fd97a" font-size="13">auto+all 1.0000  ✓ won</text>
+    </g>
+    <g class="late" style="animation-delay:.15s">
+      <rect x="382" y="14" width="366" height="86" rx="8" fill="#0f1620" stroke="#f85149" stroke-opacity=".5"/>
+      <text x="398" y="38" class="ttl" font-size="13" fill="#f85149">NATOPS · 24 vars</text>
+      <text x="398" y="60" class="mono" fill="#8b949e">paper 0.9148   auto 0.9444</text>
+      <text x="398" y="82" class="mono" fill="#f85149" font-size="13">auto+all 0.9037  ✗ lost</text>
+    </g>
+    <g class="late" style="animation-delay:.3s">
+      <rect x="764" y="14" width="368" height="86" rx="8" fill="#0f1620" stroke="#f85149" stroke-opacity=".5"/>
+      <text x="780" y="38" class="ttl" font-size="13" fill="#f85149">ArticularyWordRec. · 9 vars</text>
+      <text x="780" y="60" class="mono" fill="#8b949e">paper 0.9833   auto 0.9856</text>
+      <text x="780" y="82" class="mono" fill="#f85149" font-size="13">auto+all 0.9778  ✗ lost</text>
+    </g>
+  </g>
+
+  <g class="verdict" transform="translate(34 400)">
+    <rect x="0" y="-22" width="1132" height="34" rx="8" fill="#2a2113" stroke="#fbbf24" stroke-opacity=".45"/>
+    <text x="16" y="1" class="mono" font-size="12.5" fill="#fcd34d">
+      One win in three is not a result → `enable_extensions=False` is now the default, with these numbers written into the docstring so nobody re-enables them without new evidence.
+    </text>
+  </g>
+</svg>

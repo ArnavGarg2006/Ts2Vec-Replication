@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-label="AutoTS2Vec pipeline: profile the data without labels, derive a configuration with reasons, train unsupervised, then route to classification, forecasting, anomaly detection or representation output">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/><stop offset="100%" stop-color="#111823"/>
+    </linearGradient>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#58a6ff"/>
+    </marker>
+    <style>
+      text { font-family:"Segoe UI",Ubuntu,"Helvetica Neue",Arial,sans-serif }
+      .lbl { font-size:11.5px; fill:#8b949e }
+      .ttl { font-size:14px; font-weight:600; fill:#e6edf3 }
+      .mono { font-family:"Cascadia Code",Consolas,monospace; font-size:11px }
+
+      .box { opacity:.3; animation: box 12s ease-in-out infinite; }
+      @keyframes box { 0%{opacity:.3} 6%,20%{opacity:1} 30%,100%{opacity:.55} }
+      .b2{animation-delay:2.4s}.b3{animation-delay:4.8s}.b4{animation-delay:7.2s}
+
+      .line { stroke-dasharray:6 5; animation: dash 1.6s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset:-22 } }
+
+      .row { opacity:0; animation: row 12s ease-out infinite; }
+      @keyframes row { 0%,8%{opacity:0;transform:translateX(-6px)} 14%,32%{opacity:1;transform:translateX(0)} 40%,100%{opacity:.7;transform:translateX(0)} }
+      .r2{animation-delay:.2s}.r3{animation-delay:.4s}.r4{animation-delay:.6s}
+
+      .cfg { opacity:0; animation: cfg 12s ease-out infinite; }
+      @keyframes cfg { 0%,26%{opacity:0} 34%,100%{opacity:1} }
+      .c2{animation-delay:.18s}.c3{animation-delay:.36s}.c4{animation-delay:.54s}
+
+      .task { opacity:.25; animation: task 12s ease-in-out infinite; }
+      @keyframes task { 0%,70%{opacity:.25} 78%,94%{opacity:1} 100%{opacity:.25} }
+      .k2{animation-delay:.25s}.k3{animation-delay:.5s}.k4{animation-delay:.75s}
+    </style>
+  </defs>
+
+  <rect width="1200" height="430" fill="url(#pbg)"/>
+  <text x="34" y="38" class="ttl" font-size="19">AutoTS2Vec — hand it anything, it configures itself</text>
+  <text x="34" y="60" class="lbl" font-size="12">Profiling and configuration never touch labels or the test split. Stage 1 stays honestly unsupervised.</text>
+
+  <!-- 1. profile -->
+  <g class="box" transform="translate(34 86)">
+    <rect x="0" y="0" width="256" height="196" rx="12" fill="#0f1620" stroke="#2dd4bf" stroke-opacity=".5"/>
+    <text x="16" y="26" class="ttl" font-size="13" fill="#2dd4bf">1 · PROFILE</text>
+    <text x="16" y="44" class="lbl">label-free statistics</text>
+    <g class="mono" fill="#8b949e" font-size="10.5">
+      <g class="row"><text x="16" y="72">shape        100 × 96 × 1</text></g>
+      <g class="row r2"><text x="16" y="94">periodicity  none detected</text></g>
+      <g class="row r3"><text x="16" y="116">coupling     n/a (univariate)</text></g>
+      <g class="row r4"><text x="16" y="138">missing      0.0%</text></g>
+      <g class="row r4"><text x="16" y="160">balance      0.45 ⚠ imbalanced</text></g>
+      <g class="row r4"><text x="16" y="182" fill="#2dd4bf">noise        0.06 · smooth</text></g>
+    </g>
+  </g>
+
+  <path class="line" d="M300,184 H346" stroke="#58a6ff" stroke-width="2" marker-end="url(#pa)"/>
+
+  <!-- 2. configure -->
+  <g class="box b2" transform="translate(356 86)">
+    <rect x="0" y="0" width="270" height="196" rx="12" fill="#0f1620" stroke="#a78bfa" stroke-opacity=".5"/>
+    <text x="16" y="26" class="ttl" font-size="13" fill="#a78bfa">2 · CONFIGURE</text>
+    <text x="16" y="44" class="lbl">every decision carries a reason</text>
+    <g class="mono" font-size="10.5">
+      <g class="cfg"><text x="16" y="72" fill="#c4b5fd">depth 4</text><text x="88" y="72" fill="#6e7681">rf 125 ≥ T 96</text></g>
+      <g class="cfg c2"><text x="16" y="94" fill="#c4b5fd">dims 320</text><text x="88" y="94" fill="#6e7681">paper default</text></g>
+      <g class="cfg c3"><text x="16" y="116" fill="#c4b5fd">batch 8</text><text x="88" y="116" fill="#6e7681">100 instances</text></g>
+      <g class="cfg c4"><text x="16" y="138" fill="#c4b5fd">iters 200</text><text x="88" y="138" fill="#6e7681">&lt;100k values</text></g>
+      <g class="cfg c4"><text x="16" y="160" fill="#c4b5fd">norm off</text><text x="88" y="160" fill="#6e7681">already z-scored</text></g>
+      <g class="cfg c4"><text x="16" y="182" fill="#6e7681">paper would use depth 10 → rf 8189</text></g>
+    </g>
+  </g>
+
+  <path class="line" d="M636,184 H682" stroke="#58a6ff" stroke-width="2" marker-end="url(#pa)"/>
+
+  <!-- 3. train -->
+  <g class="box b3" transform="translate(692 86)">
+    <rect x="0" y="0" width="216" height="196" rx="12" fill="#0f1620" stroke="#fbbf24" stroke-opacity=".5"/>
+    <text x="16" y="26" class="ttl" font-size="13" fill="#fbbf24">3 · TRAIN</text>
+    <text x="16" y="44" class="lbl">no labels used</text>
+    <polyline points="16,160 40,130 64,118 88,106 112,100 136,96 160,94 184,93"
+              fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"
+              stroke-dasharray="240" stroke-dashoffset="240">
+      <animate attributeName="stroke-dashoffset" values="240;240;0;0" keyTimes="0;0.42;0.62;1" dur="12s" repeatCount="indefinite"/>
+    </polyline>
+    <text x="16" y="182" class="mono" fill="#8b949e" font-size="10.5">contrastive loss ↓ 5.78 → 2.33</text>
+    <text x="100" y="72" class="mono" fill="#6e7681" font-size="10" text-anchor="middle">encoder then frozen</text>
+  </g>
+
+  <path class="line" d="M918,184 H964" stroke="#58a6ff" stroke-width="2" marker-end="url(#pa)"/>
+
+  <!-- 4. route -->
+  <g class="box b4" transform="translate(974 86)">
+    <rect x="0" y="0" width="192" height="196" rx="12" fill="#0f1620" stroke="#58a6ff" stroke-opacity=".5"/>
+    <text x="16" y="26" class="ttl" font-size="13" fill="#58a6ff">4 · ROUTE</text>
+    <text x="16" y="44" class="lbl">same frozen weights</text>
+    <g class="mono" font-size="10.5">
+      <g class="task"><rect x="14" y="58" width="164" height="26" rx="6" fill="#12281f" stroke="#3fb950" stroke-opacity=".6"/><text x="26" y="76" fill="#5fd97a">classification → SVM</text></g>
+      <g class="task k2"><rect x="14" y="90" width="164" height="26" rx="6" fill="#141d2e" stroke="#58a6ff" stroke-opacity=".6"/><text x="26" y="108" fill="#79c0ff">forecasting → ridge</text></g>
+      <g class="task k3"><rect x="14" y="122" width="164" height="26" rx="6" fill="#2a1a1a" stroke="#f85149" stroke-opacity=".6"/><text x="26" y="140" fill="#ff7b72">anomaly → Eq. 4</text></g>
+      <g class="task k4"><rect x="14" y="154" width="164" height="26" rx="6" fill="#1d1a2e" stroke="#a78bfa" stroke-opacity=".6"/><text x="26" y="172" fill="#c4b5fd">unlabeled → vectors</text></g>
+    </g>
+  </g>
+
+  <!-- coverage strip -->
+  <g transform="translate(34 306)">
+    <rect x="0" y="0" width="1132" height="94" rx="10" fill="#0f1620" stroke="#30363d"/>
+    <text x="20" y="26" class="mono" fill="#8b949e">VERIFIED ACROSS</text>
+    <g class="mono" font-size="12">
+      <text x="20"  y="54" fill="#e6edf3">18 datasets</text>
+      <text x="20"  y="76" class="lbl">UCR + UEA + synthetic probes</text>
+      <text x="200" y="54" fill="#e6edf3">3 → 7,200 instances</text>
+      <text x="200" y="76" class="lbl">tiny splits to large archives</text>
+      <text x="420" y="54" fill="#e6edf3">24 → 2,844 timesteps</text>
+      <text x="420" y="76" class="lbl">short bursts to long traces</text>
+      <text x="650" y="54" fill="#e6edf3">1 → 24 variables</text>
+      <text x="650" y="76" class="lbl">univariate to dense sensor arrays</text>
+      <text x="890" y="54" fill="#5fd97a">17 / 18 branches exercised</text>
+      <text x="890" y="76" class="lbl">the one gap: depth 10 is never needed</text>
+    </g>
+  </g>
+</svg>
