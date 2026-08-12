@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Per-run artifacts: model weights, representations, loss logs.
+# Regenerate with `python replicate.py` / `python replicate_forecast.py`.
+training/
+
+# Raw per-run JSON + captured stdout from the drivers.
+results/raw/
+
+# ETT forecasting CSVs (~15 MB) - download instructions in
+# datasets/forecasting/README.md
+datasets/forecasting/*.csv
+
+# The generated report tables and figures ARE committed - they are the
+# deliverable: results/results.csv, results/summary.md, results/forecasting.csv,
+# results/forecasting.md, results/loss_curves.png

@@ -1,0 +1,14 @@
+{
+  "_comment": "Accuracies reported in the replication deck (slides 14-16). Coffee was trained but no number was reported on the slides, so it is left null and is only re-measured, not compared.",
+  "_forecasting_note": "Slide 16 gives one MSE/MAE pair per dataset without stating the setting, scale or horizon. Matching every replicated cell against them identifies the configuration as MULTIVARIATE, NORMALIZED scale, HORIZON 24 - not an average over horizons. ETTh1 deck 0.520/0.503 vs replicated 0.5188/0.4974; ETTh2 deck 0.392/0.463 vs replicated 0.3827/0.4606. replicate_forecast.py re-derives this match rather than assuming it.",
+  "classification": {
+    "4": {"ArrowHead": 0.805, "GunPoint": 0.986, "ECG200": 0.860, "Coffee": null},
+    "8": {"ArrowHead": 0.857, "GunPoint": 0.980, "ECG200": 0.880, "Coffee": null},
+    "16": {"ArrowHead": 0.805, "GunPoint": 0.973, "ECG200": 0.900, "Coffee": null}
+  },
+  "forecasting": {
+    "ETTh1": {"MSE": 0.520, "MAE": 0.503},
+    "ETTh2": {"MSE": 0.392, "MAE": 0.463},
+    "ETTm1": {"MSE": 0.423, "MAE": 0.431}
+  }
+}

@@ -1,0 +1,13 @@
+batch_size,dataset,reported_acc,replicated_acc,delta,auprc,final_loss,train_sec,status
+4,ArrowHead,0.805,0.8114,0.0064,0.8509,1.0083,24.2,MATCH
+4,GunPoint,0.986,0.9867,0.0007,0.9996,1.245,19.7,MATCH
+4,Coffee,,1.0,,1.0,1.3185,25.8,no reported value
+4,ECG200,0.86,0.89,0.03,0.9807,1.3236,17.2,MATCH
+8,ArrowHead,0.857,0.8457,-0.0113,0.8654,1.4229,32.5,MATCH
+8,GunPoint,0.98,0.98,0.0,0.9988,1.417,24.0,MATCH
+8,Coffee,,1.0,,1.0,1.217,35.4,no reported value
+8,ECG200,0.88,0.86,-0.02,0.9808,1.4661,19.8,MATCH
+16,ArrowHead,0.805,0.8057,0.0007,0.8488,1.2043,51.8,MATCH
+16,GunPoint,0.973,0.9733,0.0003,0.9993,1.6598,37.1,MATCH
+16,Coffee,,1.0,,1.0,2.0824,60.7,no reported value
+16,ECG200,0.9,0.89,-0.01,0.9831,1.9831,26.8,MATCH
